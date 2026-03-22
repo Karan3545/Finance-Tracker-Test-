@@ -18,7 +18,7 @@ const Signup = () => {
         setLoading(true);
         setError('');
         try {
-            await axios.post('http://localhost:5000/api/auth/signup', formData);
+            const { data } = await axios.post('http://localhost:5000/api/auth/signup', formData);
             setStep(2); // Move to OTP step
         } catch (err) {
             setError(err.response?.data?.message || 'Signup failed');
@@ -117,7 +117,6 @@ const Signup = () => {
                             required
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border text-center text-xl tracking-widest"
                             value={otp}
-                            maxLength={6}
                             onChange={(e) => setOtp(e.target.value)}
                         />
                     </div>

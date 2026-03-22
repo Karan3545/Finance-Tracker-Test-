@@ -36,7 +36,11 @@ const ForgotPassword = () => {
             </p>
 
             {error && <div className="bg-red-50 text-red-500 p-3 rounded mb-4 text-sm">{error}</div>}
-            {message && <div className="bg-green-50 text-green-600 p-3 rounded mb-4 text-sm">{message}</div>}
+            {message && (
+                <div className="bg-green-50 text-green-600 p-3 rounded mb-4 text-sm text-center flex flex-col items-center gap-2">
+                    <span>{message}</span>
+                </div>
+            )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>

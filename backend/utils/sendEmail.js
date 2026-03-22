@@ -4,14 +4,23 @@ const sendEmail = async (options) => {
     let transporter;
 
     if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
-        transporter = nodemailer.createTransport({
-            host: process.env.EMAIL_HOST || 'smtp.ethereal.email',
-            port: process.env.EMAIL_PORT || 587,
-            auth: {
-                user: process.env.EMAIL_USER,
-                pass: process.env.EMAIL_PASS,
-            },
-        });
+        const authConfig = {
+            user: process.env.EMAIL_USER,
+            pass: process.env.EMAIL_PASS,
+        };
+        
+        if (process.env.EMAIL_SERVICE) {
+            transporter = nodemailer.createTransport({
+                service: process.env.EMAIL_SERVICE,
+                auth: authConfig,
+            });
+        } else {
+            transporter = nodemailer.createTransport({
+                host: process.env.EMAIL_HOST || 'smtp.ethereal.email',
+                port: process.env.EMAIL_PORT || 587,
+                auth: authConfig,
+            });
+        }
     } else {
         const testAccount = await nodemailer.createTestAccount();
         transporter = nodemailer.createTransport({
@@ -34,9 +43,12 @@ const sendEmail = async (options) => {
 
     const info = await transporter.sendMail(mailOptions);
     console.log('Message sent: %s', info.messageId);
-    if (!process.env.EMAIL_USER || process.env.EMAIL_HOST === 'smtp.ethereal.email') {
-        console.log('Preview URL: %s', nodemailer.getTestMessageUrl(info));
+    let previewUrl = null;
+    if (!process.env.EMAIL_USER || process.env.EMAIL_HOST === 'smtp.ethereal.email' || !process.env.EMAIL_HOST) {
+        previewUrl = nodemailer.getTestMessageUrl(info);
+        console.log('Preview URL: %s', previewUrl);
     }
+    return previewUrl;
 };
 
 module.exports = sendEmail;

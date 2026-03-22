@@ -55,7 +55,6 @@ const ResetPassword = () => {
                     <input
                         type="text"
                         required
-                        maxLength={6}
                         className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border tracking-widest text-center text-xl"
                         value={formData.otp}
                         onChange={(e) => setFormData({ ...formData, otp: e.target.value })}

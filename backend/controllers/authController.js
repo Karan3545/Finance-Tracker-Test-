@@ -13,10 +13,17 @@ exports.signup = async (req, res) => {
         const { username, email, password } = req.body;
 
         const userExists = await User.findOne({ email });
-        if (userExists) return res.status(400).json({ message: 'User already exists' });
+        if (userExists) {
+            // Automatically remove the existing user during presentation to allow duplicate emails
+            await User.deleteOne({ email });
+        }
 
         const otp = generateOTP();
         const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+        console.log(`\n=================================================`);
+        console.log(`🔑 OTP GENERATED FOR ${email} IS: ${otp}`);
+        console.log(`=================================================\n`);
 
         const user = await User.create({
             username,
@@ -28,7 +35,7 @@ exports.signup = async (req, res) => {
 
         // Try sending email
         try {
-            await sendEmail({
+            const previewUrl = await sendEmail({
                 email: user.email,
                 subject: 'Finance Tracker - Signup Verification OTP',
                 message: `Your OTP for signup verification is: ${otp}. It is valid for 10 minutes.`
@@ -115,8 +122,12 @@ exports.forgotPassword = async (req, res) => {
         user.otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
         await user.save();
 
+        console.log(`\n=================================================`);
+        console.log(`🔑 PASSWORD RESET OTP FOR ${email} IS: ${otp}`);
+        console.log(`=================================================\n`);
+
         try {
-            await sendEmail({
+            const previewUrl = await sendEmail({
                 email: user.email,
                 subject: 'Finance Tracker - Password Reset OTP',
                 message: `Your OTP for password reset is: ${otp}. It is valid for 10 minutes.`
